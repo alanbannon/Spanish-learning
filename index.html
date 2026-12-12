@@ -10,12 +10,18 @@
 header{background:#153b50;color:white;border-radius:20px;padding:25px;margin-bottom:20px}h1{font-size:clamp(27px,5vw,39px);line-height:1.15;margin:8px 0}h2{font-size:25px;margin:0 0 15px}h3{font-size:20px;margin:12px 0}p{margin:8px 0 16px}.eyebrow{font-size:13px;letter-spacing:2px;font-weight:bold;text-transform:uppercase;color:#ace6df}
 nav,.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}button,select{font:inherit;min-height:48px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:white;color:var(--ink)}button{cursor:pointer;font-weight:600}button:hover{background:#e2f4f1}button:focus-visible,select:focus-visible{outline:3px solid #a55e00;outline-offset:3px}button.primary,nav button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}button:disabled{opacity:.65;cursor:default}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:15px}.muted{color:var(--muted);font-size:16px}.card{text-align:center;background:#f1f8f7;border:1px solid var(--line);border-radius:14px;min-height:180px;padding:25px 15px;margin:18px 0}.spanish{font-size:clamp(25px,5vw,36px);font-weight:700}.translation{font-size:22px;margin:10px 0}.options{display:grid;gap:10px;margin:16px 0}.options button{text-align:left}.correct{background:#d7f1df!important;border-color:#42885b!important}.wrong{background:#ffe7df!important;border-color:#b85e43!important}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{padding:15px;background:#f1f8f7;border-radius:10px}.stat strong{font-size:28px;display:block}.line{border-bottom:1px solid var(--line);padding:12px 0}.line p{margin:3px 0}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid var(--line)}[hidden]{display:none!important}footer{font-size:14px;color:var(--muted);margin-top:20px}
+
+#activeInput{font:inherit;width:100%;min-height:54px;padding:12px;border:2px solid var(--line);border-radius:10px;color:var(--ink);background:white}
+#activeInput:focus-visible{outline:3px solid #a55e00;outline-offset:2px}#activeInput:disabled{background:#f2f7f6}
+#activeBuilt{min-height:65px;padding:14px;background:#f1f8f7;border:1px dashed #80a9a5;border-radius:10px}
+#activeFeedback{padding:12px;border-radius:10px;background:#f1f8f7;white-space:pre-line}#activeFeedback:empty{display:none}
+#accentKeys button{min-width:44px;padding:6px 10px}#activeTiles button{font-weight:500}
 </style>
 </head>
 <body><main>
-<header><div class="eyebrow">Español · A1–A2 · Version 1.1</div><h1>Spanish Learning Assistant</h1><p>Un poco cada día — a little every day. Practise useful Spanish in 5–10 minutes.</p></header>
+<header><div class="eyebrow">Español · A1–A2 · Version 1.2 · Active Spanish</div><h1>Spanish Learning Assistant</h1><p>Un poco cada día — a little every day. Practise useful Spanish in 5–10 minutes.</p></header>
 <nav aria-label="Learning activities">
-<button data-tab="daily" aria-pressed="false">Daily lesson</button><button data-tab="cards" aria-pressed="true">Flashcards</button><button data-tab="quiz" aria-pressed="false">Quiz</button><button data-tab="verbs" aria-pressed="false">Verbs</button><button data-tab="verbtest" aria-pressed="false">Verb test</button><button data-tab="dialogue" aria-pressed="false">Dialogues</button><button data-tab="progress" aria-pressed="false">Progress</button>
+<button data-tab="daily" aria-pressed="false">Daily lesson</button><button data-tab="cards" aria-pressed="true">Flashcards</button><button data-tab="quiz" aria-pressed="false">Quiz</button><button data-tab="verbs" aria-pressed="false">Verbs</button><button data-tab="verbtest" aria-pressed="false">Verb test</button><button data-tab="dialogue" aria-pressed="false">Dialogues</button><button data-tab="active" aria-pressed="false">Active Spanish</button><button data-tab="progress" aria-pressed="false">Progress</button>
 </nav>
 <section id="daily" class="panel" hidden><h2>Your daily lesson</h2><p id="dailyDate" class="muted"></p><p>Allow about 10 minutes. Recall five words, practise a verb, then read a conversation aloud.</p><h3>1. Five words to practise</h3><div id="dailyWords"></div><h3>2. Present-tense challenge</h3><p id="dailyVerb"></p><button id="dailyAnswer">Reveal answer</button><p id="dailySolution" hidden></p><h3>3. Read and listen</h3><div id="dailyDialogue"></div><button id="dailyListen">🔊 Listen</button><div class="row"><button class="primary" id="dailyDone">Mark today's lesson complete</button></div><p id="dailyStatus" role="status"></p></section>
 <section id="verbtest" class="panel" hidden><h2>Verb conjugation test</h2><p>Choose the correct present-tense form. Five questions per test.</p><p class="muted" id="verbCount"></p><h3 id="verbQuestion"></h3><div id="verbOptions" class="options"></div><p id="verbFeedback" role="status"></p><button class="primary" id="verbNext" hidden>Next question</button> <button id="verbRestart">New verb test</button></section>
@@ -23,10 +29,21 @@ nav,.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}button,select{font:i
 <section id="quiz" class="panel" hidden><h2>Quick quiz</h2><label for="quizMode">Practice mode: </label><select id="quizMode"><option value="all">Mixed vocabulary</option><option value="review">Words to revise</option><option value="listen">Listening comprehension</option></select><div class="row"><button id="quizListen" hidden>🔊 Listen to the question</button></div><p class="muted" id="quizCount"></p><h3 id="question"></h3><div id="options" class="options"></div><p id="feedback" role="status"></p><button id="quizNext" class="primary" hidden>Next question</button><button id="quizRestart">New quiz</button></section>
 <section id="verbs" class="panel" hidden><h2>Present tense verbs</h2><label for="verbChoice">Choose a verb: </label><select id="verbChoice"></select><p id="verbMeaning"></p><table><thead><tr><th>Person</th><th>Spanish</th><th>English</th></tr></thead><tbody id="verbRows"></tbody></table><p id="verbExample" lang="es"></p><button id="verbListen">🔊 Listen to example</button></section>
 <section id="dialogue" class="panel" hidden><h2>Everyday conversations</h2><label for="dialogueChoice">Situation: </label><select id="dialogueChoice"></select><div id="dialogueLines"></div><button id="dialogueListen">🔊 Listen to conversation</button></section>
+<section id="active" class="panel" hidden><h2>Active Spanish</h2><p>Move from recognising words to producing your own Spanish. Choose a five-question exercise.</p>
+<label for="activeMode">Exercise: </label><select id="activeMode"><option value="translate">Written translations</option><option value="dictation">Spelling &amp; dictation</option><option value="conjugate">Written verb forms</option><option value="build">Build a sentence</option></select>
+<div class="row"><button id="activeRestart">New exercise</button></div><p id="activeCount" class="muted"></p>
+<div id="activeTask"><h3 id="activePrompt"></h3><p id="activeInstruction" class="muted"></p>
+<div class="row"><button id="activeListen" hidden>🔊 Listen to the question</button><button id="activeHint">Show hint</button></div><p id="activeHintText" hidden class="muted"></p>
+<div id="activeTyping"><label for="activeInput">Your answer in Spanish:</label><input id="activeInput" type="text" lang="es" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="250"><div class="row" id="accentKeys" aria-label="Spanish accent and punctuation keys"></div></div>
+<div id="activeBuilder" hidden><p class="muted">Tap the words in the correct order.</p><div id="activeBuilt" lang="es" aria-live="polite"></div><div id="activeTiles" class="row"></div><div class="row"><button id="activeUndo">Undo last word</button><button id="activeClear">Clear sentence</button></div></div>
+<div class="row"><button id="activeCheck" class="primary">Check answer</button><button id="activeReveal">Reveal answer</button></div></div>
+<p id="activeFeedback" role="status"></p><div class="row"><button id="activeHearAnswer" hidden>🔊 Listen to model answer</button><button id="activeNext" class="primary" hidden>Next question</button></div>
+<p class="muted">The checker accepts listed model answers and common variants. It ignores capitalisation and punctuation but checks accents and ñ. Other valid translations may not be recognised; use the feedback as guidance rather than a definitive grammar judgement.</p></section>
 <section id="progress" class="panel" hidden><h2>Your progress</h2><div id="stats" class="statgrid"></div><p class="muted">Progress is stored in this browser only when local storage is available. No account or personal data is required.</p><button id="reset">Reset progress</button></section>
 <footer id="audioStatus" role="status">Audio uses your browser's Spanish text-to-speech voice, if available.</footer>
 </main>
 <script src="vocabulary.js?v=1.1"></script>
+<script src="active-spanish.js?v=1.2"></script>
 <script>
 'use strict';
 const data = {
@@ -60,7 +77,7 @@ dialogues.push(...[["At the market",[["A","Buenos días. ¿Cuánto cuestan las n
 const $=id=>document.getElementById(id);
 const all=Object.values(data).flat();
 Object.keys(data).slice(3).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;$('topic').append(o);});
-const fresh=()=>({known:[],answered:0,correct:0,quizzes:0,review:[],verbAnswered:0,verbCorrect:0,days:[]});
+const fresh=()=>({known:[],answered:0,correct:0,quizzes:0,review:[],verbAnswered:0,verbCorrect:0,days:[],activeAnswered:0,activeCorrect:0,activeAccents:0,activeRevealed:0,activeSessions:0});
 let stats=fresh();
 try{const saved=JSON.parse(localStorage.getItem('spanish-learning-v1'));if(saved&&Array.isArray(saved.known)&&['answered','correct','quizzes'].every(k=>Number.isFinite(saved[k])))stats={...fresh(),...saved};}catch(e){}
 if(!Array.isArray(stats.review))stats.review=[];if(!Array.isArray(stats.days))stats.days=[];
@@ -88,8 +105,8 @@ $('verbChoice').onchange=renderVerb;$('verbListen').onclick=()=>speak(verbs[Numb
 populate($('dialogueChoice'),dialogues.map(x=>x[0]));
 function renderDialogue(){$('dialogueLines').replaceChildren();dialogues[Number($('dialogueChoice').value)][1].forEach(l=>{const d=document.createElement('div');d.className='line';const p=document.createElement('p');p.lang='es';const strong=document.createElement('strong');strong.textContent=l[0]+': '+l[1];p.append(strong);const e=document.createElement('p');e.className='muted';e.textContent=l[2];d.append(p,e);$('dialogueLines').append(d);});}
 $('dialogueChoice').onchange=renderDialogue;$('dialogueListen').onclick=()=>speak(dialogues[Number($('dialogueChoice').value)][1].map(x=>x[1]).join(' '));
-function showStats(){$('stats').replaceChildren();[[stats.known.length+' / '+all.length,'Cards marked known'],[stats.answered,'Questions answered'],[stats.answered?Math.round(stats.correct/stats.answered*100)+'%':'—','Quiz accuracy'],[stats.quizzes,'Completed quizzes'],[stats.review.length,'Words to revise'],[stats.verbAnswered?Math.round(stats.verbCorrect/stats.verbAnswered*100)+'%':'—','Verb test accuracy'],[stats.days.length,'Daily lessons completed']].forEach(([v,l])=>{const d=document.createElement('div');d.className='stat';const s=document.createElement('strong');s.textContent=v;d.append(s,document.createTextNode(l));$('stats').append(d);});}
-$('reset').onclick=()=>{if(confirm('Reset all learning progress on this browser?')){stats=fresh();save();showStats();renderCard();newQuiz();newVerbTest();renderDaily();}};
+function showStats(){$('stats').replaceChildren();[[stats.known.length+' / '+all.length,'Cards marked known'],[stats.answered,'Questions answered'],[stats.answered?Math.round(stats.correct/stats.answered*100)+'%':'—','Quiz accuracy'],[stats.quizzes,'Completed quizzes'],[stats.review.length,'Words to revise'],[stats.verbAnswered?Math.round(stats.verbCorrect/stats.verbAnswered*100)+'%':'—','Verb test accuracy'],[stats.days.length,'Daily lessons completed'],[stats.activeAnswered?Math.round(stats.activeCorrect/stats.activeAnswered*100)+'%':'—','Active Spanish accuracy'],[stats.activeAccents,'Accent corrections'],[stats.activeSessions,'Active Spanish sessions']].forEach(([v,l])=>{const d=document.createElement('div');d.className='stat';const s=document.createElement('strong');s.textContent=v;d.append(s,document.createTextNode(l));$('stats').append(d);});}
+$('reset').onclick=()=>{if(confirm('Reset all learning progress on this browser?')){stats=fresh();save();showStats();renderCard();newQuiz();newVerbTest();renderDaily();if(typeof activeSentences!=='undefined')newActive();}};
 let vQuestions=[],vi=0,vScore=0,vLocked=false;
 function newVerbTest(){vQuestions=shuffle(verbs.flatMap(v=>v[2].map((_,i)=>[v,i]))).slice(0,5);vi=0;vScore=0;renderVerbTest();}
 function renderVerbTest(){vLocked=false;const [v,i]=vQuestions[vi];const correct=v[2][i];$('verbCount').textContent='Question '+(vi+1)+' of '+vQuestions.length+' · Score: '+vScore;$('verbQuestion').textContent=people[i]+' + '+v[0]+' ('+v[1]+')';$('verbOptions').replaceChildren();$('verbFeedback').textContent='';$('verbNext').hidden=true;const wrong=shuffle([...new Set(v[2].filter(f=>f!==correct))]).slice(0,3);shuffle([correct,...wrong]).forEach(f=>{const b=document.createElement('button');b.lang='es';b.textContent=f;b.onclick=()=>{if(vLocked)return;vLocked=true;stats.verbAnswered++;if(f===correct){vScore++;stats.verbCorrect++;}save();[...$('verbOptions').children].forEach(x=>{x.disabled=true;if(x.textContent===correct)x.classList.add('correct');else if(x===b)x.classList.add('wrong');});$('verbFeedback').textContent=(f===correct?'¡Correcto! ':'Not quite. ')+people[i]+' → '+correct;$('verbCount').textContent='Question '+(vi+1)+' of '+vQuestions.length+' · Score: '+vScore;$('verbNext').textContent=vi===vQuestions.length-1?'See results':'Next question';$('verbNext').hidden=false;};$('verbOptions').append(b);});}
@@ -101,5 +118,63 @@ function renderDaily(){const key=localDay();const n=dayNumber();$('dailyDate').t
 const v=verbs[n%verbs.length];const i=Math.floor(n/verbs.length)%6;$('dailyVerb').textContent=people[i]+' + '+v[0]+' ('+v[1]+')';$('dailySolution').textContent=people[i]+' → '+v[2][i];$('dailySolution').hidden=true;$('dailyAnswer').textContent='Reveal answer';$('dailyAnswer').onclick=()=>{$('dailySolution').hidden=!$('dailySolution').hidden;$('dailyAnswer').textContent=$('dailySolution').hidden?'Reveal answer':'Hide answer';};
 const dialogue=dialogues[n%dialogues.length];$('dailyDialogue').replaceChildren();const title=document.createElement('h3');title.textContent=dialogue[0];$('dailyDialogue').append(title);dialogue[1].forEach(l=>{const row=document.createElement('div');row.className='line';const p=document.createElement('p');p.lang='es';p.textContent=l[0]+': '+l[1];const e=document.createElement('p');e.className='muted';e.textContent=l[2];row.append(p,e);$('dailyDialogue').append(row);});$('dailyListen').onclick=()=>speak(dialogue[1].map(l=>l[1]).join(' '));}
 $('dailyDone').onclick=()=>{if(localDay()!==dailyKey){renderDaily();return;}if(!stats.days.includes(dailyKey)){stats.days.push(dailyKey);save();}$('dailyDone').disabled=true;$('dailyStatus').textContent='¡Muy bien! Lesson completed today.';};
+
+let activeQuestions=[],activeIndex=0,activeScore=0,activeAccentScore=0,activeSkipped=0,activeLocked=false,activeChosen=[],activeTokens=[],activeMode='translate';
+function activePool(mode){
+ if(mode==='conjugate')return verbs.flatMap(v=>v[2].map((form,i)=>({prompt:people[i]+' + '+v[0]+' ('+v[1]+')',answers:[form],hint:'Use the present tense for '+people[i]+'. The infinitive ends in '+v[0].slice(-2)+'.',note:'The present-tense form of '+v[0]+' with '+people[i]+' is '+form+'.'})));
+ if(mode==='dictation')return all.map(c=>({prompt:'Listen and write the Spanish you hear.',answers:[c[0]],hint:'English meaning: '+c[1],note:'Compare each letter, any article, and written accents with the model.',card:c[0]}));
+ return activeSentences.map(([prompt,answers,note])=>({prompt,answers,hint:'The model begins with: '+answers[0].replace(/^[¿¡]/,'').split(/\s+/)[0]+'…',note}));
+}
+function newActive(){
+ activeMode=$('activeMode').value;
+ activeQuestions=shuffle(activePool(activeMode)).slice(0,5);
+ activeIndex=0;activeScore=0;activeAccentScore=0;activeSkipped=0;
+ renderActive();
+}
+function renderActive(){
+ const q=activeQuestions[activeIndex];activeLocked=false;activeChosen=[];activeTokens=[];
+ $('activeTask').hidden=false;$('activeCount').textContent='Question '+(activeIndex+1)+' of '+activeQuestions.length+' · Fully correct: '+activeScore;
+ $('activePrompt').textContent=q.prompt;
+ $('activeInstruction').textContent=activeMode==='dictation'?'Listen as often as you like. Write exactly what you hear.':activeMode==='conjugate'?'Write the verb form only, without the pronoun.':activeMode==='build'?'Arrange the supplied Spanish words to match the English.':'Translate into Spanish. Include articles where needed.';
+ $('activeListen').hidden=activeMode!=='dictation';$('activeHint').disabled=false;$('activeHintText').hidden=true;$('activeHintText').textContent=q.hint;$('activeHint').textContent='Show hint';
+ $('activeTyping').hidden=activeMode==='build';$('activeBuilder').hidden=activeMode!=='build';
+ $('activeInput').value='';$('activeInput').disabled=false;$('accentKeys').querySelectorAll('button').forEach(b=>b.disabled=false);
+ $('activeCheck').disabled=false;$('activeReveal').disabled=false;$('activeFeedback').textContent='';$('activeFeedback').className='';$('activeNext').hidden=true;$('activeHearAnswer').hidden=true;
+ if(activeMode==='build'){activeTokens=shuffle(activeNormalize(q.answers[0]).split(' ').map((word,id)=>({word,id})));renderActiveTiles();}
+}
+function renderActiveTiles(){
+ $('activeBuilt').textContent=activeChosen.length?activeChosen.map(x=>x.word).join(' '):'Your sentence will appear here.';
+ $('activeTiles').replaceChildren();activeTokens.forEach(t=>{const b=document.createElement('button');b.type='button';b.lang='es';b.textContent=t.word;b.disabled=activeLocked||activeChosen.some(x=>x.id===t.id);b.onclick=()=>{if(!activeLocked){activeChosen.push(t);renderActiveTiles();}};$('activeTiles').append(b);});
+ $('activeUndo').disabled=activeLocked||!activeChosen.length;$('activeClear').disabled=activeLocked||!activeChosen.length;
+}
+function finishActive(reveal=false){
+ if(activeLocked)return;const q=activeQuestions[activeIndex];const value=activeMode==='build'?activeChosen.map(x=>x.word).join(' '):$('activeInput').value;
+ if(!reveal&&!value.trim()){$('activeFeedback').textContent='Have a go first, or choose Reveal answer.';return;}
+ const grade=reveal?'revealed':activeGrade(value,q.answers);activeLocked=true;
+ if(grade==='revealed'){stats.activeRevealed++;activeSkipped++;}
+ else{stats.activeAnswered++;if(grade==='correct'){stats.activeCorrect++;activeScore++;}else if(grade==='accent'){stats.activeAccents++;activeAccentScore++;}}
+ if(q.card){if(grade==='correct')stats.review=stats.review.filter(x=>x!==q.card);else if(!stats.review.includes(q.card))stats.review.push(q.card);}
+ save();
+ let lead=grade==='correct'?'¡Muy bien! Correct.':grade==='accent'?'Nearly right! Check the accents below.':grade==='revealed'?'Here is the model answer. Try saying it aloud.':'Keep practising! Your answer differs from our accepted examples.';
+ let model=q.answers[0];
+ if(grade==='correct'||grade==='accent'){model=q.answers.find(a=>activeNormalize(a,grade==='accent')===activeNormalize(value,grade==='accent'))||model;}
+ else if(!reveal){model=[...q.answers].sort((a,b)=>activeDistance(value,a)-activeDistance(value,b))[0];}
+ $('activeFeedback').textContent=lead+'\nModel: '+model+'\n'+q.note;
+ $('activeFeedback').className=grade==='correct'?'correct':grade==='review'?'wrong':'';
+ $('activeInput').disabled=true;$('accentKeys').querySelectorAll('button').forEach(b=>b.disabled=true);$('activeHint').disabled=true;$('activeCheck').disabled=true;$('activeReveal').disabled=true;
+ if(activeMode==='build')renderActiveTiles();$('activeHearAnswer').hidden=false;$('activeHearAnswer').onclick=()=>speak(model);$('activeNext').textContent=activeIndex===activeQuestions.length-1?'See results':'Next question';$('activeNext').hidden=false;
+ $('activeCount').textContent='Question '+(activeIndex+1)+' of '+activeQuestions.length+' · Fully correct: '+activeScore;
+}
+$('activeMode').onchange=newActive;$('activeRestart').onclick=newActive;
+$('activeListen').onclick=()=>{if(activeQuestions[activeIndex])speak(activeQuestions[activeIndex].answers[0]);};
+$('activeHint').onclick=()=>{$('activeHintText').hidden=!$('activeHintText').hidden;$('activeHint').textContent=$('activeHintText').hidden?'Show hint':'Hide hint';};
+$('activeCheck').onclick=()=>finishActive(false);$('activeReveal').onclick=()=>finishActive(true);
+$('activeInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();finishActive(false);}};
+$('activeUndo').onclick=()=>{if(!activeLocked){activeChosen.pop();renderActiveTiles();}};
+$('activeClear').onclick=()=>{if(!activeLocked){activeChosen=[];renderActiveTiles();}};
+$('activeNext').onclick=()=>{if(!activeLocked)return;activeIndex++;if(activeIndex<activeQuestions.length){renderActive();return;}stats.activeSessions++;save();$('activeTask').hidden=true;$('activeHearAnswer').hidden=true;$('activeNext').hidden=true;$('activeCount').textContent='Exercise complete';$('activeFeedback').className='';$('activeFeedback').textContent='¡Enhorabuena! '+activeScore+' of '+activeQuestions.length+' fully correct. '+activeAccentScore+' nearly right (accents); '+activeSkipped+' revealed. Choose New exercise to practise again.';};
+'áéíóúüñ¿¡'.split('').forEach(char=>{const b=document.createElement('button');b.type='button';b.textContent=char;b.lang='es';b.onclick=()=>{const input=$('activeInput');if(input.disabled)return;const start=input.selectionStart??input.value.length;const end=input.selectionEnd??start;input.setRangeText(char,start,end,'end');input.focus();};$('accentKeys').append(b);});
 renderCard();newQuiz();renderVerb();renderDialogue();showStats();newVerbTest();renderDaily();
+if(typeof activeSentences!=='undefined'){newActive();}else{$('activeTask').hidden=true;$('activeFeedback').textContent='The exercise file could not load. Refresh the page to try again.';$('activeRestart').disabled=true;$('activeMode').disabled=true;}
+
 </script></body></html>
