@@ -1,23 +1,27 @@
 # Spanish Learning Assistant
 
-A free, beginner-friendly Spanish practice website for short daily sessions (A1–A2).
+Version 1.1 — a free, beginner-friendly Spanish practice website for short daily sessions (A1–A2), using Spanish from Spain.
+
+**[Open the website](https://alanbannon.github.io/Spanish-learning/)**
 
 ## Features
-- 56 vocabulary and phrase flashcards covering the gym, everyday life and cafés.
-- Randomised 10-question quizzes with immediate feedback.
-- Present-tense reference tables for 10 useful verbs, including vosotros.
-- Three bilingual dialogues.
-- Optional Spanish speech synthesis using the browser.
-- Progress saved locally in the browser, with no sign-in.
+- 410 vocabulary and phrase flashcards in 14 categories.
+- Mixed vocabulary, listening and targeted revision quizzes. Incorrect answers are saved for review and removed when answered correctly.
+- Present-tense reference tables for 20 verbs and random five-question conjugation tests.
+- Seven bilingual dialogues, including the Mar Menor, market and airport.
+- Daily lesson with five flashcards, a verb challenge and a rotating dialogue.
+- Browser-based Spanish speech synthesis, when supported.
+- Progress saved locally in the browser; existing Version 1.0 progress is retained where available.
 
 ## Run locally
-Download `index.html` and open it in a modern web browser. No installation or server is required.
+Download `index.html` and `vocabulary.js` into the same folder and open `index.html` in a modern web browser. No server or installation is required.
 
-## Publish with GitHub Pages
-In the repository, open Settings → Pages. Choose Deploy from a branch, select `main` and `/ (root)`, then Save. Once deployment succeeds, the site should be available at https://alanbannon.github.io/Spanish-learning/.
+## GitHub Pages
+Settings → Pages → Deploy from a branch → `main` → `/ (root)`. Successful deployments update the existing website.
 
 ## Project structure
-`index.html` contains the interface, styling, lesson content and JavaScript. This first version has no external dependencies. Audio and local storage depend on browser support.
+- `index.html`: interface, styles, core lesson data and learning logic.
+- `vocabulary.js`: additional vocabulary by topic.
 
 ## Privacy
-This is a public repository. Do not commit private information. Learning progress stays in the user's browser and is not synchronised between devices.
+No sign-in required. Progress is stored in the browser and is not synchronised across devices. This is a public repository; do not commit private information.
