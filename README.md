@@ -1,40 +1,45 @@
 # Spanish Learning Assistant
 
-Version 1.3 — 90-day course — a free, beginner-friendly Spanish practice website for short daily sessions (A1–A2), using Spanish from Spain.
+Version 2.0 — complete learning suite for everyday Spanish from Spain. Designed for short, self-paced A1–A2 practice, with optional early B1 conversation prompts.
 
-**[Open the website](https://alanbannon.github.io/Spanish-learning/)**
+**[Launch the website](https://alanbannon.github.io/Spanish-learning/)**
 
-## Features
-- Structured 90-day course: 77 guided lessons and 13 revision days, across 13 units with 340 assessment questions.
-- Each guided lesson includes three expressions, grammar in context, a spoken example and independent speaking practice.
-- Self-paced course dashboard, week/day navigation, resume next incomplete lesson, repeatable tests and saved best scores.
-- Includes everyday Spanish, gym, cafés, shopping, transport, and introductory past and future forms.
-- Active Spanish: 40 curated translation and sentence-building prompts, 410 spelling/dictation items and 120 written present-tense verb forms.
-- Accent-aware answer checking, alternative model answers, hints, grammar notes, Spanish keyboard buttons and separate practice statistics.
-- The checker is rule-based; it may not recognise all valid translations. Capitalisation and punctuation are ignored; accents and ñ are checked.
-- 410 vocabulary and phrase flashcards in 14 categories.
-- Mixed vocabulary, listening and targeted revision quizzes. Incorrect answers are saved for review and removed when answered correctly.
-- Present-tense reference tables for 20 verbs and random five-question conjugation tests.
-- Seven bilingual dialogues, including the Mar Menor, market and airport.
-- Daily lesson with five flashcards, a verb challenge and a rotating dialogue.
-- Browser-based Spanish speech synthesis, when supported.
-- Progress saved locally in the browser; existing Version 1.0–1.2 progress is retained where available.
+## Learning features
+
+- Structured 90-day course: 77 guided lessons, 13 revision days, 13 units and 340 assessment questions. Includes grammar in context, speaking practice and best scores.
+- 410 vocabulary and phrase flashcards across 14 categories, with mixed vocabulary, listening and targeted revision quizzes.
+- 20 present-tense verb reference tables, multiple-choice tests and 120 written conjugation forms.
+- Seven bilingual dialogues and a rotating daily lesson.
+- Active Spanish: 40 curated translation and sentence-building prompts, 410 dictation items, hints, Spanish keyboard buttons and accent-aware feedback.
+- Conversation simulator: 10 guided four-turn scenarios (40 turns), with multiple-choice and written replies, model answers, grammar tips and optional audio.
+- Smart review: due-first vocabulary practice using intervals of 1, 3, 7, 14, 30 and 60 days. Incorrect vocabulary quiz answers and dictation mistakes feed the review schedule. Early success does not advance the next due date.
+- AI tutor: choose a topic, level and written/spoken format, copy the generated instructions and open ChatGPT in a separate tab for an open-ended conversation.
+- Progress tracking: browser-local course results, vocabulary review, quiz and conversation scores, and completed sessions. Existing progress from versions 1.0–1.3 is retained where available.
+
+## How to use
+
+Start with the 90-day course, then spend a few minutes in Smart review and Conversation. For free-form practice, open AI tutor, copy the prompt, open ChatGPT, paste and send. If using voice practice, switch to Voice in ChatGPT where available.
+
+The guided exercises use curated, rule-based answers and not an embedded AI model. They may not recognise every valid translation. Capitalisation and punctuation are ignored in written answer checks; accents and ñ are checked. Speech synthesis depends on browser and installed voices. Speaking prompts are self-assessed. Course completion does not certify a CEFR level.
 
 ## Run locally
-Download `index.html`, `vocabulary.js`, `active-spanish.js`, `course-data.js` and `course.js` into the same folder and open `index.html` in a modern web browser. No server or installation is required.
+
+Download the six JavaScript files and index.html into the same folder and open index.html in a modern browser. Clipboard access may require HTTPS; manual copying is available.
 
 ## GitHub Pages
-Settings → Pages → Deploy from a branch → `main` → `/ (root)`. Successful deployments update the existing website.
+
+Settings → Pages → Deploy from a branch → main → / (root). Successful deployments update the existing website.
 
 ## Project structure
-- `index.html`: interface, styles, core lesson data and learning logic.
-- `vocabulary.js`: additional vocabulary by topic.
-- `active-spanish.js`: curated translation prompts and answer-checking functions.
-- `course-data.js`: 13 course units and guided lesson content.
-- `course.js`: course navigation, assessments and local completion records.
 
-## Course scoring
-A day is marked complete after every question has been answered and Complete day is selected, regardless of score. Repeat a lesson to improve its best score. Speaking is self-assessed; no microphone or external AI service is required. Course completion does not certify a CEFR level.
+- index.html — interface, styles, core learning content and logic
+- vocabulary.js — additional vocabulary
+- active-spanish.js — curated translation exercises and answer checking
+- course-data.js — 13 course units
+- course.js — course navigation and scoring
+- conversation-data.js — scripted conversation scenarios
+- tutor.js — conversation controller, spaced review and ChatGPT prompt builder
 
-## Privacy
-No sign-in required. Progress is stored in the browser and is not synchronised across devices. This is a public repository; do not commit private information.
+## Privacy and cost
+
+The hosted learning suite requires no sign-in, external AI API or API key. Progress is saved in the browser, not synced across devices. Clearing browser storage will remove local progress. The AI tutor sends no learning records automatically; it provides a prompt you may copy and paste in ChatGPT. ChatGPT availability, account requirements and usage limits apply separately. This is a public repository: do not commit personal information or API credentials.
