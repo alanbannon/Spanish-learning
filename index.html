@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish Learning Assistant</title>
+<style>
+:root{color-scheme:light;--ink:#17334a;--muted:#526577;--sea:#087e80;--paper:#fff;--bg:#f2f7f6;--line:#d8e6e3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:24px 16px 50px}
+header{background:#153b50;color:white;border-radius:20px;padding:25px;margin-bottom:20px}h1{font-size:clamp(27px,5vw,39px);line-height:1.15;margin:8px 0}h2{font-size:25px;margin:0 0 15px}h3{font-size:20px;margin:12px 0}p{margin:8px 0 16px}.eyebrow{font-size:13px;letter-spacing:2px;font-weight:bold;text-transform:uppercase;color:#ace6df}
+nav,.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}button,select{font:inherit;min-height:48px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:white;color:var(--ink)}button{cursor:pointer;font-weight:600}button:hover{background:#e2f4f1}button:focus-visible,select:focus-visible{outline:3px solid #a55e00;outline-offset:3px}button.primary,nav button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}button:disabled{opacity:.65;cursor:default}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:15px}.muted{color:var(--muted);font-size:16px}.card{text-align:center;background:#f1f8f7;border:1px solid var(--line);border-radius:14px;min-height:180px;padding:25px 15px;margin:18px 0}.spanish{font-size:clamp(25px,5vw,36px);font-weight:700}.translation{font-size:22px;margin:10px 0}.options{display:grid;gap:10px;margin:16px 0}.options button{text-align:left}.correct{background:#d7f1df!important;border-color:#42885b!important}.wrong{background:#ffe7df!important;border-color:#b85e43!important}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{padding:15px;background:#f1f8f7;border-radius:10px}.stat strong{font-size:28px;display:block}.line{border-bottom:1px solid var(--line);padding:12px 0}.line p{margin:3px 0}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid var(--line)}[hidden]{display:none!important}footer{font-size:14px;color:var(--muted);margin-top:20px}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Español · A1–A2</div><h1>Spanish Learning Assistant</h1><p>Un poco cada día — a little every day. Practise useful Spanish in 5–10 minutes.</p></header>
+<nav aria-label="Learning activities">
+<button data-tab="cards" aria-pressed="true">Flashcards</button><button data-tab="quiz" aria-pressed="false">Quiz</button><button data-tab="verbs" aria-pressed="false">Verbs</button><button data-tab="dialogue" aria-pressed="false">Dialogues</button><button data-tab="progress" aria-pressed="false">Progress</button>
+</nav>
+<section id="cards" class="panel"><h2>Vocabulary &amp; phrases</h2><label for="topic">Topic: </label><select id="topic"><option value="all">All topics</option><option value="Gym">At the gym</option><option value="Everyday">Everyday Spanish</option><option value="Café">At the café</option></select><p class="muted" id="position"></p><div class="card"><div id="es" class="spanish" lang="es"></div><div id="en" class="translation" hidden></div></div><div class="row"><button id="reveal" class="primary">Reveal English</button><button id="speak">🔊 Listen</button><button id="known">I knew it ✓</button></div><div class="row"><button id="prev">← Previous</button><button id="next">Next →</button></div><p id="cardStatus" role="status" class="muted"></p></section>
+<section id="quiz" class="panel" hidden><h2>Quick quiz</h2><p class="muted" id="quizCount"></p><h3 id="question"></h3><div id="options" class="options"></div><p id="feedback" role="status"></p><button id="quizNext" class="primary" hidden>Next question</button><button id="quizRestart">New quiz</button></section>
+<section id="verbs" class="panel" hidden><h2>Present tense verbs</h2><label for="verbChoice">Choose a verb: </label><select id="verbChoice"></select><p id="verbMeaning"></p><table><thead><tr><th>Person</th><th>Spanish</th><th>English</th></tr></thead><tbody id="verbRows"></tbody></table><p id="verbExample" lang="es"></p><button id="verbListen">🔊 Listen to example</button></section>
+<section id="dialogue" class="panel" hidden><h2>Everyday conversations</h2><label for="dialogueChoice">Situation: </label><select id="dialogueChoice"></select><div id="dialogueLines"></div><button id="dialogueListen">🔊 Listen to conversation</button></section>
+<section id="progress" class="panel" hidden><h2>Your progress</h2><div id="stats" class="statgrid"></div><p class="muted">Progress is stored in this browser only when local storage is available. No account or personal data is required.</p><button id="reset">Reset progress</button></section>
+<footer id="audioStatus" role="status">Audio uses your browser's Spanish text-to-speech voice, if available.</footer>
+</main>
+<script>
+'use strict';
+const data = {
+Gym: [
+['el gimnasio','the gym'],['la cinta de correr','the treadmill'],['la bicicleta estática','the exercise bike'],['las pesas','the weights'],['la máquina','the machine'],['una serie','a set'],['una repetición','a repetition'],['el entrenamiento','the workout'],['descansar','to rest'],['calentar','to warm up'],['estirar','to stretch'],['suave','gentle'],['¿Está libre esta máquina?','Is this machine free?'],['¿Cuántas series te quedan?','How many sets have you got left?'],['Hago ejercicio suave.','I do gentle exercise.'],['Todavía estoy usando la máquina.','I am still using the machine.'],['¿Vienes al gimnasio todos los días?','Do you come to the gym every day?'],['Hoy hago un poco de cardio.','Today I am doing a little cardio.'],['¡Que vaya bien!','Hope it goes well!'],['Hasta mañana.','See you tomorrow.']],
+Everyday: [
+['hoy','today'],['mañana','tomorrow'],['todavía','still / yet'],['ahora','now'],['cerca','nearby'],['lejos','far away'],['la semana','the week'],['el tiempo','the weather / time'],['la tienda','the shop'],['la calle','the street'],['la llave','the key'],['cansado','tired (masculine)'],['ocupado','busy (masculine)'],['¡Qué bien!','How nice!'],['¿Qué tal?','How are things?'],['¿Cómo te va?','How is it going?'],['¿Puedes repetir, por favor?','Can you repeat, please?'],['No entiendo muy bien.','I do not understand very well.'],['Estoy aprendiendo español.','I am learning Spanish.'],['Así que tengo que practicar.','So I have to practise.']],
+'Café': [
+['el café','the coffee'],['la leche','the milk'],['el agua','the water'],['la tostada','the toast'],['la cuenta','the bill'],['la mesa','the table'],['el camarero','the waiter'],['el azúcar','the sugar'],['sin hielo','without ice'],['para llevar','to take away'],['Un café con leche, por favor.','A coffee with milk, please.'],['¿Cuánto cuesta?','How much does it cost?'],['¿Puedo pagar con tarjeta?','Can I pay by card?'],['La cuenta, por favor.','The bill, please.'],['¿Me pone un vaso de agua?','Could I have a glass of water?'],['Nada más, gracias.','Nothing else, thank you.']]
+};
+const verbs = [
+['hablar','speak',['hablo','hablas','habla','hablamos','habláis','hablan'],'Hablo un poco de español.','I speak a little Spanish.'],
+['comer','eat',['como','comes','come','comemos','coméis','comen'],'Como en casa.','I eat at home.'],
+['vivir','live',['vivo','vives','vive','vivimos','vivís','viven'],'Vivo cerca del mar.','I live near the sea.'],
+['tener','have',['tengo','tienes','tiene','tenemos','tenéis','tienen'],'Tengo tiempo hoy.','I have time today.'],
+['hacer','do / make',['hago','haces','hace','hacemos','hacéis','hacen'],'Hago ejercicio suave.','I do gentle exercise.'],
+['ir','go',['voy','vas','va','vamos','vais','van'],'Voy al gimnasio.','I go to the gym.'],
+['estar','be (state/location)',['estoy','estás','está','estamos','estáis','están'],'Estoy un poco cansado.','I am a little tired.'],
+['ser','be (identity/characteristic)',['soy','eres','es','somos','sois','son'],'Soy principiante.','I am a beginner.'],
+['querer','want',['quiero','quieres','quiere','queremos','queréis','quieren'],'Quiero un café.','I want a coffee.'],
+['poder','can / be able to',['puedo','puedes','puede','podemos','podéis','pueden'],'¿Puedo usar esta máquina?','Can I use this machine?']
+];
+const dialogues=[
+['At the gym',[['A','¡Hola! ¿Qué tal?','Hello! How are things?'],['B','Muy bien, gracias. ¿Y tú?','Very well, thanks. And you?'],['A','Bien. ¿Está libre esta máquina?','Good. Is this machine free?'],['B','Todavía la estoy usando. Me queda una serie.','I am still using it. I have one set left.'],['A','Perfecto, no hay prisa.','Perfect, there is no rush.'],['B','Ya está. ¡Adelante!','All done. Go ahead!']]],
+['At the café',[['A','Buenos días. ¿Qué le pongo?','Good morning. What can I get you?'],['B','Un café con leche y una tostada, por favor.','A coffee with milk and toast, please.'],['A','¿Algo más?','Anything else?'],['B','Nada más, gracias.','Nothing else, thank you.'],['B','¿Puedo pagar con tarjeta?','Can I pay by card?'],['A','Sí, claro.','Yes, of course.']]],
+['Meeting a neighbour',[['A','¡Hola! ¿Cómo te va?','Hello! How is it going?'],['B','Muy bien. Estoy aprendiendo español.','Very well. I am learning Spanish.'],['A','¡Qué bien! ¿Practicas todos los días?','How nice! Do you practise every day?'],['B','Sí, un poco. ¿Puedes hablar más despacio?','Yes, a little. Can you speak more slowly?'],['A','¡Por supuesto!','Of course!'],['B','Muchas gracias. ¡Hasta luego!','Thank you very much. See you later!']]]
+];
+const $=id=>document.getElementById(id);
+const all=Object.values(data).flat();
+const fresh=()=>({known:[],answered:0,correct:0,quizzes:0});
+let stats=fresh();
+try{const saved=JSON.parse(localStorage.getItem('spanish-learning-v1'));if(saved&&Array.isArray(saved.known)&&['answered','correct','quizzes'].every(k=>Number.isFinite(saved[k])))stats=saved;}catch(e){}
+function save(){try{localStorage.setItem('spanish-learning-v1',JSON.stringify(stats));}catch(e){}}
+function speak(text){if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){$('audioStatus').textContent='Speech is not supported in this browser.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=.85;const v=window.speechSynthesis.getVoices().find(x=>x.lang.toLowerCase()==='es-es')||window.speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith('es'));if(v)u.voice=v;u.onerror=()=>{$('audioStatus').textContent='Audio could not play. Check your browser speech settings.';};window.speechSynthesis.speak(u);}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('main > section').forEach(s=>s.hidden=s.id!==b.dataset.tab);if(b.dataset.tab==='progress')showStats();});
+let cards=all,index=0;
+function renderCard(){const c=cards[index];$('position').textContent=(index+1)+' of '+cards.length;$('es').textContent=c[0];$('en').textContent=c[1];$('en').hidden=true;$('reveal').textContent='Reveal English';$('known').disabled=stats.known.includes(c[0]);$('cardStatus').textContent=$('known').disabled?'Already marked as known.':'';}
+$('topic').onchange=()=>{cards=$('topic').value==='all'?all:data[$('topic').value];index=0;renderCard();};
+$('reveal').onclick=()=>{$('en').hidden=!$('en').hidden;$('reveal').textContent=$('en').hidden?'Reveal English':'Hide English';};
+$('speak').onclick=()=>speak(cards[index][0]);$('next').onclick=()=>{index=(index+1)%cards.length;renderCard();};$('prev').onclick=()=>{index=(index+cards.length-1)%cards.length;renderCard();};
+$('known').onclick=()=>{const word=cards[index][0];if(!stats.known.includes(word)){stats.known.push(word);save();}$('known').disabled=true;$('cardStatus').textContent='¡Muy bien! Marked as known.';};
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+let questions=[],qi=0,score=0,locked=false;
+function newQuiz(){questions=shuffle(all).slice(0,10);qi=0;score=0;renderQuestion();}
+function renderQuestion(){locked=false;$('options').replaceChildren();$('feedback').textContent='';$('quizNext').hidden=true;$('quizCount').textContent='Question '+(qi+1)+' of '+questions.length+' · Score: '+score;const c=questions[qi];const reverse=qi%2===1;const a=reverse?0:1;const p=1-a;$('question').lang=reverse?'en':'es';$('question').textContent=c[p];const distractors=shuffle([...new Set(all.map(x=>x[a]).filter(x=>x!==c[a]))]).slice(0,3);shuffle([c[a],...distractors]).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.lang=reverse?'es':'en';b.onclick=()=>{if(locked)return;locked=true;const right=t===c[a];stats.answered++;if(right){score++;stats.correct++;}save();Array.from($('options').children).forEach(btn=>{btn.disabled=true;if(btn.textContent===c[a])btn.classList.add('correct');else if(btn===b)btn.classList.add('wrong');});$('feedback').textContent=right?'¡Correcto! '+c[0]+' = '+c[1]:'Not quite. '+c[0]+' = '+c[1];$('quizCount').textContent='Question '+(qi+1)+' of '+questions.length+' · Score: '+score;$('quizNext').textContent=qi===questions.length-1?'See results':'Next question';$('quizNext').hidden=false;};$('options').append(b);});}
+$('quizNext').onclick=()=>{qi++;if(qi<questions.length){renderQuestion();return;}stats.quizzes++;save();$('question').lang='en';$('question').textContent='Well done! You scored '+score+' out of '+questions.length+'.';$('quizCount').textContent='Quiz complete';$('options').replaceChildren();$('feedback').textContent='Try another quiz or revisit your flashcards.';$('quizNext').hidden=true;};$('quizRestart').onclick=newQuiz;
+const people=['yo','tú','él / ella / usted','nosotros / nosotras','vosotros / vosotras','ellos / ellas / ustedes'];const english=['I','you (singular, informal)','he / she / you (formal)','we','you (plural, informal)','they / you (plural, formal)'];
+function populate(select,items){items.forEach((v,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=v;select.append(opt);});}
+populate($('verbChoice'),verbs.map(v=>v[0]));
+function renderVerb(){const v=verbs[Number($('verbChoice').value)];$('verbMeaning').textContent='Infinitive: '+v[0]+' — '+v[1];$('verbRows').replaceChildren();v[2].forEach((form,i)=>{const tr=document.createElement('tr');[people[i],form,english[i]].forEach((t,j)=>{const td=document.createElement('td');td.textContent=t;if(j<2)td.lang='es';tr.append(td);});$('verbRows').append(tr);});$('verbExample').textContent=v[3]+' — '+v[4];}
+$('verbChoice').onchange=renderVerb;$('verbListen').onclick=()=>speak(verbs[Number($('verbChoice').value)][3]);
+populate($('dialogueChoice'),dialogues.map(x=>x[0]));
+function renderDialogue(){$('dialogueLines').replaceChildren();dialogues[Number($('dialogueChoice').value)][1].forEach(l=>{const d=document.createElement('div');d.className='line';const p=document.createElement('p');p.lang='es';const strong=document.createElement('strong');strong.textContent=l[0]+': '+l[1];p.append(strong);const e=document.createElement('p');e.className='muted';e.textContent=l[2];d.append(p,e);$('dialogueLines').append(d);});}
+$('dialogueChoice').onchange=renderDialogue;$('dialogueListen').onclick=()=>speak(dialogues[Number($('dialogueChoice').value)][1].map(x=>x[1]).join(' '));
+function showStats(){$('stats').replaceChildren();[[stats.known.length+' / '+all.length,'Cards marked known'],[stats.answered,'Questions answered'],[stats.answered?Math.round(stats.correct/stats.answered*100)+'%':'—','Quiz accuracy'],[stats.quizzes,'Completed quizzes']].forEach(([v,l])=>{const d=document.createElement('div');d.className='stat';const s=document.createElement('strong');s.textContent=v;d.append(s,document.createTextNode(l));$('stats').append(d);});}
+$('reset').onclick=()=>{if(confirm('Reset all learning progress on this browser?')){stats=fresh();save();showStats();renderCard();newQuiz();}};
+renderCard();newQuiz();renderVerb();renderDialogue();showStats();
+</script></body></html>
