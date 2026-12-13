@@ -14,7 +14,7 @@ function make(tag,txt,cls){const el=document.createElement(tag);if(txt)el.textCo
 function btn(txt,fn){const b=make('button',txt);b.type='button';b.addEventListener('click',fn);return b;}
 function play(text,status){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){status.textContent='Spanish audio is not available in this browser.';return;}
- try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=.85;const vs=window.speechSynthesis.getVoices();const v=vs.find(x=>x.lang.toLowerCase().replace('_','-')==='es-es')||vs.find(x=>x.lang.toLowerCase().startsWith('es'));if(v)u.voice=v;u.onend=()=>{status.textContent='Finished. Try saying it aloud.';};u.onerror=()=>{status.textContent='Audio could not play. Check your device speech settings.';};status.textContent='Playing the Spanish model…';window.speechSynthesis.speak(u);}catch(e){status.textContent='Audio unavailable: '+e.message;}
+ try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=.65;const vs=window.speechSynthesis.getVoices();const v=vs.find(x=>x.lang.toLowerCase().replace('_','-')==='es-es')||vs.find(x=>x.lang.toLowerCase().startsWith('es'));if(v)u.voice=v;u.onend=()=>{status.textContent='Finished. Try saying it aloud.';};u.onerror=()=>{status.textContent='Audio could not play. Check your device speech settings.';};status.textContent='Playing the Spanish model…';window.speechSynthesis.speak(u);}catch(e){status.textContent='Audio unavailable: '+e.message;}
 }
 let active=null,pending=false;
 const urls=new Set();
