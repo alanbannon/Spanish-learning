@@ -46,6 +46,7 @@ function openCourseDay(i){
  const day=courseDays[i],unit=courseUnits[day.week],rec=courseRecord(i);
  courseOverview();
  $('courseDayTitle').textContent='Day '+(i+1)+' · '+day.title;
+ const handbookLink=$('courseHandbook');if(handbookLink)handbookLink.href='handbook.html#day-'+(i+1);
  $('courseUnit').textContent='Week '+(day.week+1)+' · '+unit.title+' — '+unit.goal;
  $('courseDayStatus').textContent=rec?'Completed · Best score: '+rec.best+'/'+day.questions.length+' · Attempts: '+rec.attempts:'Not yet completed';
  $('coursePrev').disabled=i===0;$('courseNextDay').disabled=i===courseDays.length-1;
