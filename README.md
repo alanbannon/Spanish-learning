@@ -1,8 +1,12 @@
 # Spanish Learning Assistant
 
-Version 2.0 — complete learning suite for everyday Spanish from Spain. Designed for short, self-paced A1–A2 practice, with optional early B1 conversation prompts.
+Version 2.1 — complete learning suite for everyday Spanish from Spain. Designed for short, self-paced A1–A2 practice, with optional early B1 conversation prompts.
 
 **[Launch the website](https://alanbannon.github.io/Spanish-learning/)**
+
+## Learner’s handbook
+
+[Read the complete handbook](https://alanbannon.github.io/Spanish-learning/handbook.html). Edition 1 contains 13 chapters, 77 expanded day-by-day explanations and 13 bilingual review dialogues. All 90 days link to their matching course session, and each course session links back. Includes search, device-provided Spanish speech synthesis, model answers, verb tables, pronunciation, numbers and conversational rescue phrases. Print / save PDF uses the browser's A4 print layout. This is original support material broadly informed by CEFR A1–A2 and Instituto Cervantes guidance, not an accredited course. The print layout has not yet been checked in a live browser.
 
 ## Learning features
 
@@ -31,6 +35,10 @@ Download the six JavaScript files and index.html into the same folder and open i
 Settings → Pages → Deploy from a branch → main → / (root). Successful deployments update the existing website.
 
 ## Project structure
+
+- handbook.html — standalone searchable and printable handbook, integrated by day links
+- handbook-data.js — original supplemental lesson notes and review dialogue source; handbook.html is the generated static edition and needs regeneration or matching edits when source material changes.
+
 
 - index.html — interface, styles, core learning content and logic
 - vocabulary.js — additional vocabulary
