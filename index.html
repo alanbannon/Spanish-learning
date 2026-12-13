@@ -35,10 +35,10 @@ nav,.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}button,select{font:i
 .launch{display:inline-block;text-decoration:none;font-weight:600;background:var(--sea);color:white;border-radius:10px;padding:12px 16px;min-height:48px}
 .launch:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a55e00;outline-offset:3px}
 #tutor label:not(.inline){display:block;margin-top:12px}#tutor select{max-width:100%}
-</style>
+.voice-settings{background:#fff;border:1px solid #d8d8d8;border-radius:10px;padding:10px 14px;margin:10px 0}.voice-settings summary{cursor:pointer;font-weight:650}.voice-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.voice-row select{font:inherit;min-width:0;max-width:100%;flex:1 1 210px;padding:8px}.voice-settings p{font-size:14px;margin:7px 0 0}@media print{.voice-settings{display:none!important}}</style>
 </head>
 <body><main>
-<header><div class="eyebrow">Español · A1–A2 · Version 2.1 · Integrated learner’s handbook</div><h1>Spanish Learning Assistant</h1><p>Un poco cada día — a little every day. Build confidence with a structured course, vocabulary review and practical conversations.</p></header>
+<header><div class="eyebrow">Español · A1–A2 · Version 2.1 · Integrated learner’s handbook</div><h1>Spanish Learning Assistant</h1><p>Un poco cada día — a little every day. Build confidence with a structured course, vocabulary review and practical conversations.</p></header><details class="voice-settings no-print"><summary>Spanish voice settings</summary><div class="voice-row"><label for="spanishVoiceSelect">Choose Spanish speaker</label><select id="spanishVoiceSelect"><option value="">Automatic — prefer Spanish from Spain</option></select><button type="button" id="spanishVoicePreview">Listen to voice</button></div><p id="spanishVoiceStatus" role="status">Loading available Spanish voices…</p></details>
 <nav aria-label="Learning activities">
 <button data-tab="course" aria-pressed="true">90-day course</button><button data-tab="handbook" aria-pressed="false">Learner’s handbook</button><button data-tab="daily" aria-pressed="false">Daily lesson</button><button data-tab="cards" aria-pressed="false">Flashcards</button><button data-tab="quiz" aria-pressed="false">Quiz</button><button data-tab="verbs" aria-pressed="false">Verbs</button><button data-tab="verbtest" aria-pressed="false">Verb test</button><button data-tab="dialogue" aria-pressed="false">Dialogues</button><button data-tab="active" aria-pressed="false">Active Spanish</button><button data-tab="conversation" aria-pressed="false">Conversation</button><button data-tab="mastery" aria-pressed="false">Smart review</button><button data-tab="tutor" aria-pressed="false">AI tutor</button><button data-tab="progress" aria-pressed="false">Progress</button>
 </nav>
@@ -103,7 +103,7 @@ nav,.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}button,select{font:i
 <script src="course.js?v=2.1"></script>
 <script src="conversation-data.js?v=2.0"></script>
 <script src="tutor.js?v=2.0"></script>
-<script>
+<script src="spanish-voice.js?v=1"></script><script>
 'use strict';
 const data = {
 Gym: [
@@ -142,7 +142,7 @@ try{const saved=JSON.parse(localStorage.getItem('spanish-learning-v1'));if(saved
 if(!Array.isArray(stats.review))stats.review=[];if(!Array.isArray(stats.days))stats.days=[];
 if(!stats.courseDays||typeof stats.courseDays!=='object'||Array.isArray(stats.courseDays))stats.courseDays={};
 function save(){try{localStorage.setItem('spanish-learning-v1',JSON.stringify(stats));}catch(e){}}
-function speak(text){if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){$('audioStatus').textContent='Speech is not supported in this browser.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=.65;const v=window.speechSynthesis.getVoices().find(x=>x.lang.toLowerCase()==='es-es')||window.speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith('es'));if(v)u.voice=v;u.onerror=()=>{$('audioStatus').textContent='Audio could not play. Check your browser speech settings.';};window.speechSynthesis.speak(u);}
+function speak(text){if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){$('audioStatus').textContent='Speech is not supported in this browser.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=.65;const v=window.SpanishVoice?.choose()||window.speechSynthesis.getVoices().find(x=>x.lang.toLowerCase()==='es-es')||window.speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith('es'));if(v){u.voice=v;u.lang=v.lang;}u.onerror=()=>{$('audioStatus').textContent='Audio could not play. Check your browser speech settings.';};window.speechSynthesis.speak(u);}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('main > section').forEach(s=>s.hidden=s.id!==b.dataset.tab);if(b.dataset.tab==='progress')showStats();if(b.dataset.tab==='daily')renderDaily();if(b.dataset.tab==='cards')renderCard();if(b.dataset.tab==='mastery'&&typeof renderMasteryOverview==='function')renderMasteryOverview();});
 let cards=all,index=0;
 function renderCard(){const c=cards[index];$('position').textContent=(index+1)+' of '+cards.length;$('es').textContent=c[0];$('en').textContent=c[1];$('en').hidden=true;$('reveal').textContent='Reveal English';$('known').disabled=stats.known.includes(c[0]);$('cardStatus').textContent=$('known').disabled?'Already marked as known.':stats.review.includes(c[0])?'Saved for revision.':'';}
