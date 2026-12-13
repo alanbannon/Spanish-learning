@@ -344,7 +344,7 @@ const handbookNotes = [
       "Mañana voy a descansar."
     ],
     [
-      "Quedamos a las cinco? suggests arranging a meeting. Use en with the meeting point: en la plaza. Me viene bien means that suits me. If necessary suggest another time: ¿A las seis mejor?",
+      "¿Quedamos a las cinco? suggests arranging a meeting. Use en with the meeting point: en la plaza. Me viene bien means that suits me. If necessary suggest another time: ¿A las seis mejor?",
       "¿Quedamos en la plaza a las seis? Vale, me viene bien.",
       "Shall we meet in the square at six? OK, that suits me.",
       "Suggest meeting at half past five.",
